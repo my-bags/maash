@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة سن المعاش - وفقاً للجدول الرسمي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #2196F3, #21CBF3);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .info-banner {
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .form-section {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .date-inputs {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .date-input {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .date-input label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2196F3;
+            box-shadow: 0 0 10px rgba(33, 150, 243, 0.3);
+        }
+
+        .calculate-btn {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 30px auto;
+            min-width: 200px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(76, 175, 80, 0.3);
+        }
+
+        .retirement-table {
+            background: #f8f9fa;
+            margin: 30px;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 5px solid #FF6B6B;
+        }
+
+        .retirement-table h3 {
+            color: #2196F3;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: linear-gradient(45deg, #2196F3, #21CBF3);
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        tr:hover {
+            background-color: #e3f2fd;
+        }
+
+        .results {
+            background: #f8f9fa;
+            margin: 30px;
+            padding: 30px;
+            border-radius: 15px;
+            border-left: 5px solid #2196F3;
+            display: none;
+        }
+
+        .result-item {
+            background: white;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-right: 4px solid #4CAF50;
+        }
+
+        .result-item h3 {
+            color: #2196F3;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .result-value {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #333;
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .footer {
+            background: linear-gradient(45deg, #2c3e50, #34495e);
+            color: white;
+            text-align: center;
+            padding: 25px;
+            font-size: 1.1em;
+        }
+
+        .footer .sadaqa {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .error {
+            color: #e74c3c;
+            background: rgba(231, 76, 60, 0.1);
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border-right: 3px solid #e74c3c;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 2s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .highlighted-row {
+            background-color: #fff3cd !important;
+            border: 2px solid #856404;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .date-inputs {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .form-section {
+                padding: 20px;
+            }
+
+            th, td {
+                padding: 8px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🕰️ حاسبة سن المعاش</h1>
+            <p>احسب المتبقي لسن المعاش وفقاً للجدول الرسمي</p>
+        </div>
+
+        <div class="info-banner">
+            📋 تم تحديث الحاسبة وفقاً لجدول سن المعاش المتدرج الجديد
+        </div>
+
+        <div class="retirement-table">
+            <h3>📊 جدول سن المعاش الرسمي</h3>
+            <div class="table-container">
+                <table id="retirementTable">
+                    <thead>
+                        <tr>
+                            <th>تاريخ الميلاد</th>
+                            <th>سن المعاش</th>
+                            <th>تاريخ المعاش</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1970/01/01</td><td>60</td><td>2030/01/01</td></tr>
+                        <tr><td>1971/01/01</td><td>60</td><td>2031/01/01</td></tr>
+                        <tr><td>1972/01/01</td><td>61</td><td>2033/01/01</td></tr>
+                        <tr><td>1973/01/01</td><td>61</td><td>2034/01/01</td></tr>
+                        <tr><td>1974/01/01</td><td>62</td><td>2036/01/01</td></tr>
+                        <tr><td>1975/01/01</td><td>62</td><td>2037/01/01</td></tr>
+                        <tr><td>1976/01/01</td><td>63</td><td>2039/01/01</td></tr>
+                        <tr><td>1977/01/01</td><td>63</td><td>2040/01/01</td></tr>
+                        <tr><td>1978/01/01</td><td>64</td><td>2042/01/01</td></tr>
+                        <tr><td>1979/01/01</td><td>64</td><td>2043/01/01</td></tr>
+                        <tr><td>1980/01/01</td><td>65</td><td>2045/01/01</td></tr>
+                        <tr><td>1981/01/01</td><td>65</td><td>2046/01/01</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <form id="birthForm">
+                <div class="form-group">
+                    <label>📅 تاريخ الميلاد</label>
+                    <div class="date-inputs">
+                        <div class="date-input">
+                            <label>اليوم</label>
+                            <select id="day" required>
+                                <option value="">اختر اليوم</option>
+                            </select>
+                        </div>
+                        <div class="date-input">
+                            <label>الشهر</label>
+                            <select id="month" required>
+                                <option value="">اختر الشهر</option>
+                                <option value="1">يناير</option>
+                                <option value="2">فبراير</option>
+                                <option value="3">مارس</option>
+                                <option value="4">أبريل</option>
+                                <option value="5">مايو</option>
+                                <option value="6">يونيو</option>
+                                <option value="7">يوليو</option>
+                                <option value="8">أغسطس</option>
+                                <option value="9">سبتمبر</option>
+                                <option value="10">أكتوبر</option>
+                                <option value="11">نوفمبر</option>
+                                <option value="12">ديسمبر</option>
+                            </select>
+                        </div>
+                        <div class="date-input">
+                            <label>السنة</label>
+                            <select id="year" required>
+                                <option value="">اختر السنة</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="calculate-btn">
+                    🧮 احسب النتائج وفقاً للجدول الرسمي
+                </button>
+            </form>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>جاري حساب النتائج وفقاً للجدول الرسمي...</p>
+            </div>
+
+            <div class="results" id="results">
+                <h2 style="text-align: center; color: #2196F3; margin-bottom: 30px;">📊 النتائج</h2>
+                
+                <div class="result-item">
+                    <h3>👤 سن المعاش المطبق عليك</h3>
+                    <div class="result-value" id="applicableAge"></div>
+                </div>
+
+                <div class="result-item">
+                    <h3>⏰ الوقت المتبقي لسن المعاش</h3>
+                    <div class="result-value" id="timeRemaining"></div>
+                </div>
+
+                <div class="result-item">
+                    <h3>📅 تاريخ المعاش</h3>
+                    <div class="result-value" id="retirementDate"></div>
+                </div>
+
+                <div class="result-item">
+                    <h3>🌙 اليوم الذي ستبلغ فيه سن المعاش</h3>
+                    <div class="result-value" id="retirementDay"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© ٢٠٢٥ حاسبة سن المعاش - وفقاً للجدول الرسمي - جميع الحقوق محفوظة</p>
+            <div class="sadaqa">
+                <strong>🤲 صدقة جارية</strong><br>
+                اللهم اجعل هذا العمل في ميزان حسناتنا، وانفع به كل من استخدمه<br>
+                "إذا مات ابن آدم انقطع عنه عمله إلا من ثلاث : صدقة جارية، أو علم ينتفع به، أو ولد صالح يدعو له"
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // جدول سن المعاش الرسمي
+        const retirementAgeTable = {
+            1970: 60, 1971: 60, 1972: 61, 1973: 61, 1974: 62, 1975: 62,
+            1976: 63, 1977: 63, 1978: 64, 1979: 64, 1980: 65, 1981: 65
+        };
+
+        // تعبئة خيارات الأيام
+        function populateDays() {
+            const daySelect = document.getElementById('day');
+            for (let i = 1; i <= 31; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = i;
+                daySelect.appendChild(option);
+            }
+        }
+
+        // تعبئة خيارات السنوات
+        function populateYears() {
+            const yearSelect = document.getElementById('year');
+            const currentYear = new Date().getFullYear();
+            
+            // إضافة السنوات من الجدول أولاً
+            Object.keys(retirementAgeTable).forEach(year => {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                yearSelect.appendChild(option);
+            });
+            
+            // إضافة السنوات الأخرى
+            for (let i = 1960; i <= currentYear - 18; i++) {
+                if (!retirementAgeTable[i]) {
+                    const option = document.createElement('option');
+                    option.value = i;
+                    option.textContent = i;
+                    yearSelect.appendChild(option);
+                }
+            }
+            
+            // ترتيب الخيارات
+            const options = Array.from(yearSelect.options).slice(1);
+            options.sort((a, b) => parseInt(a.value) - parseInt(b.value));
+            yearSelect.innerHTML = '<option value="">اختر السنة</option>';
+            options.forEach(option => yearSelect.appendChild(option));
+        }
+
+        // تحديد سن المعاش بناءً على سنة الميلاد
+        function getRetirementAge(birthYear) {
+            if (retirementAgeTable[birthYear]) {
+                return retirementAgeTable[birthYear];
+            }
+            
+            // للسنوات غير المدرجة في الجدول
+            if (birthYear < 1970) {
+                return 60; // السن التقليدي للسنوات الأقدم
+            } else if (birthYear > 1981) {
+                return 65; // السن الأعلى للسنوات الأحدث
+            }
+            
+            return 60; // افتراضي
+        }
+
+        // تمييز الصف المطابق في الجدول
+        function highlightTableRow(birthYear) {
+            const tableRows = document.querySelectorAll('#retirementTable tbody tr');
+            tableRows.forEach(row => {
+                row.classList.remove('highlighted-row');
+                const yearCell = row.cells[0].textContent;
+                if (yearCell.includes(birthYear.toString())) {
+                    row.classList.add('highlighted-row');
+                    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
+        }
+
+        // حساب النتائج
+        function calculateResults(birthDate) {
+            const today = new Date();
+            const birthYear = birthDate.getFullYear();
+            const retirementAge = getRetirementAge(birthYear);
+            
+            // تمييز الصف في الجدول
+            highlightTableRow(birthYear);
+            
+            // حساب تاريخ التقاعد
+            const retirementDate = new Date(birthDate);
+            retirementDate.setFullYear(birthDate.getFullYear() + retirementAge);
+            
+            // حساب الوقت المتبقي
+            const timeDiff = retirementDate - today;
+            const daysRemaining = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+            
+            let timeRemainingText;
+            if (daysRemaining < 0) {
+                const daysPassed = Math.abs(daysRemaining);
+                const yearsPassed = Math.floor(daysPassed / 365);
+                const monthsPassed = Math.floor((daysPassed % 365) / 30);
+                const remainingDaysPassed = daysPassed % 30;
+                timeRemainingText = `لقد تجاوزت سن التقاعد منذ ${yearsPassed} سنة، ${monthsPassed} شهر، ${remainingDaysPassed} يوم 🎉`;
+            } else {
+                const yearsRemaining = Math.floor(daysRemaining / 365);
+                const monthsRemaining = Math.floor((daysRemaining % 365) / 30);
+                const remainingDays = daysRemaining % 30;
+                
+                timeRemainingText = `${yearsRemaining} سنة، ${monthsRemaining} شهر، ${remainingDays} يوم`;
+            }
+            
+            // اسم اليوم
+            const dayNames = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+            const retirementDayName = dayNames[retirementDate.getDay()];
+            
+            return {
+                applicableAge: `${retirementAge} سنة`,
+                timeRemaining: timeRemainingText,
+                retirementDate: retirementDate.toLocaleDateString('ar-EG', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                }),
+                retirementDay: retirementDayName
+            };
+        }
+
+        // معالج إرسال النموذج
+        function handleSubmit(event) {
+            event.preventDefault();
+            
+            const day = document.getElementById('day').value;
+            const month = document.getElementById('month').value;
+            const year = document.getElementById('year').value;
+            
+            if (!day || !month || !year) {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+            
+            // إظهار شاشة التحميل
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            
+            // محاكاة وقت المعالجة
+            setTimeout(() => {
+                const birthDate = new Date(year, month - 1, day);
+                const results = calculateResults(birthDate);
+                
+                // عرض النتائج
+                document.getElementById('applicableAge').textContent = results.applicableAge;
+                document.getElementById('timeRemaining').textContent = results.timeRemaining;
+                document.getElementById('retirementDate').textContent = results.retirementDate;
+                document.getElementById('retirementDay').textContent = results.retirementDay;
+                
+                // إخفاء شاشة التحميل وإظهار النتائج
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('results').style.display = 'block';
+                
+                // التمرير إلى النتائج
+                document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+            }, 1500);
+        }
+
+        // تهيئة الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            populateDays();
+            populateYears();
+            
+            document.getElementById('birthForm').addEventListener('submit', handleSubmit);
+            
+            // تحديث الأيام عند تغيير الشهر
+            document.getElementById('month').addEventListener('change', function() {
+                const month = parseInt(this.value);
+                const year = parseInt(document.getElementById('year').value) || 2024;
+                const daysInMonth = new Date(year, month, 0).getDate();
+                
+                const daySelect = document.getElementById('day');
+                const currentDay = daySelect.value;
+                
+                // إعادة تعبئة الأيام
+                daySelect.innerHTML = '<option value="">اختر اليوم</option>';
+                for (let i = 1; i <= daysInMonth; i++) {
+                    const option = document.createElement('option');
+                    option.value = i;
+                    option.textContent = i;
+                    if (i == currentDay && i <= daysInMonth) {
+                        option.selected = true;
+                    }
+                    daySelect.appendChild(option);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
